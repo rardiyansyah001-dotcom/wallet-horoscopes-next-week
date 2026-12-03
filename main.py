@@ -61,7 +61,16 @@ def main() -> None:
 
     mode = stat.S_IMODE(os.stat(OUTPUT_FILE).st_mode)
     assert mode == 0o644, f"entry.txt mode is {oct(mode)}, expected 0o644"
-    print(line)
+
+    # Read the file back and verify it holds exactly the line the gate
+    # will judge: a partial or mangled write must fail loudly here,
+    # in the sandbox, rather than silently reaching the judge.
+    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == line + "\n", "entry.txt does not hold the horoscope exactly"
+    assert written == written.strip() + "\n", "entry.txt must hold one line only"
+
+    print(f"{line} ({len(line.split())} words, {len(line)} chars)")
 
 
 if __name__ == "__main__":
